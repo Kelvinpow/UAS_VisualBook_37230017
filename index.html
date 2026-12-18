@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE UNHEARD VOICE: Voice From The Other Side</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #151B26;
+            --accent-red: #C83E37;
+            --accent-amber: #E09F3E;
+            --accent-cyan: #4ECDC4;
+            --text-main: #E2E8F0;
+            --text-muted: #94A3B8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .font-title { font-family: 'Cinzel', serif; }
+
+        /* Rain Animation for Perkotaan / Noir mood */
+        .rain-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to bottom, rgba(78, 205, 196, 0) 0%, rgba(148, 163, 184, 0.25) 100%);
+            background-size: 1px 65px;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        .rain-layer.active {
+            opacity: 0.45;
+            animation: rainFall 0.65s linear infinite;
+        }
+        @keyframes rainFall {
+            0% { background-position: 0 0; }
+            100% { background-position: -24px 65px; }
+        }
+
+        /* Subtle spectral aura for Hana */
+        .hana-glow {
+            filter: drop-shadow(0 0 18px rgba(78, 205, 196, 0.65));
+            animation: floatSpirit 4.2s ease-in-out infinite;
+        }
+        @keyframes floatSpirit {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+
+        /* Transparent-background game character sprites (blends directly onto dark noir scenes) */
+        .char-sprite {
+            height: 60vh;
+            max-height: 460px;
+            width: auto;
+            max-width: 90vw;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .char-sprite-ethan {
+            filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 16px rgba(224, 159, 62, 0.48));
+        }
+        .char-sprite-hana {
+            filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 22px rgba(78, 205, 196, 0.72));
+            animation: floatSpirit 4.2s ease-in-out infinite;
+        }
+        .char-sprite-benjamin {
+            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(200, 62, 55, 0.52));
+        }
+
+        .portrait-enter {
+            animation: portraitFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes portraitFade {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Heartbeat pulse for Hospital ECG */
+        .ecg-line {
+            stroke-dasharray: 420;
+            stroke-dashoffset: 420;
+            animation: ecgBeat 2.4s linear infinite;
+        }
+        @keyframes ecgBeat {
+            0% { stroke-dashoffset: 420; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* Dialogue glassmorphism */
+        .dialogue-box {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(11, 14, 20, 0.96) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Glowing Choice Buttons */
+        .choice-btn {
+            background: linear-gradient(90deg, rgba(21, 27, 38, 0.95) 0%, rgba(30, 41, 59, 0.92) 100%);
+            border: 1px solid rgba(224, 159, 62, 0.5);
+            transition: all 0.25s ease;
+        }
+        .choice-btn:hover {
+            border-color: #4ECDC4;
+            box-shadow: 0 0 22px rgba(78, 205, 196, 0.35), inset 0 0 12px rgba(78, 205, 196, 0.12);
+            transform: translateY(-2px);
+        }
+
+        /* Blinking cursor */
+        .advance-arrow {
+            animation: bounceArrow 1.1s infinite;
+        }
+        @keyframes bounceArrow {
+            0%, 100% { transform: translateY(0); opacity: 0.9; }
+            50% { transform: translateY(4px); opacity: 0.4; }
+        }
+
+        /* Toast notification */
+        .toast {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        /* Custom scrollbar for log/modals */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0B0E14; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+        /* Noir Range Slider for BGM Volume */
+        input[type="range"].bgm-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+            border: 1px solid rgba(78, 205, 196, 0.28);
+        }
+        input[type="range"].bgm-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #4ECDC4;
+            border: 2px solid #0B0E14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.6);
+        }
+        input[type="range"].bgm-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #4ECDC4;
+            border: 2px solid #0B0E14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.6);
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative overflow-hidden">
+
+    <!-- Native HTML5 Audio BGM (Plays MP3 directly inside the game) -->
+    <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+
+    <!-- Main Container -->
+    <div id="app" class="relative w-full h-full flex flex-col">
+
+        <!-- ========================================= -->
+        <!-- 1. BACKGROUND LAYERS (SVG / CSS Scenes)   -->
+        <!-- ========================================= -->
+        <div id="bg-layer" class="absolute inset-0 z-0 transition-all duration-700">
+            <!-- Dynamically injected SVG location artwork -->
+        </div>
+        <div id="rain-layer" class="rain-layer z-[1]"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-transparent to-[#0B0E14]/60 pointer-events-none z-[2]"></div>
+
+        <!-- ========================================= -->
+        <!-- 2. MAIN MENU SCREEN                       -->
+        <!-- ========================================= -->
+        <section id="menu-screen" class="relative z-30 w-full h-full flex flex-col justify-between p-6 md:p-12 bg-[#0B0E14]/75 backdrop-blur-sm">
+            <!-- Top Badge -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs tracking-widest uppercase text-[#94A3B8]">
+                    <span class="w-2 h-2 rounded-full bg-[#4ECDC4] animate-pulse"></span>
+                    DIC03 • Visual Book Prototype • 2023 Noir
+                </div>
+                <button id="menu-audio-btn" onclick="openModal('audio-modal')" class="px-3.5 py-1.5 rounded-full text-xs border border-[#4ECDC4]/50 bg-slate-900/80 text-[#4ECDC4] hover:border-[#4ECDC4] hover:bg-[#4ECDC4]/10 transition cursor-pointer flex items-center gap-1.5">
+                    <span>🎵</span> <span>Audio / BGM</span>
+                </button>
+            </div>
+
+            <!-- Title Block -->
+            <div class="max-w-2xl my-auto">
+                <div class="inline-block px-3 py-1 mb-4 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase bg-[#C83E37]/20 border border-[#C83E37]/50 text-[#fca5a5]">
+                    Interactive Visual Novel
+                </div>
+                <h1 class="font-title text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-wider text-white drop-shadow-[0_4px_24px_rgba(78,205,196,0.28)] leading-tight">
+                    THE UNHEARD VOICE
+                </h1>
+                <p class="mt-2 text-lg sm:text-xl text-[#4ECDC4] font-light tracking-[0.18em] uppercase">
+                    Voice From The Other Side
+                </p>
+                <p class="mt-4 text-sm text-slate-300 max-w-lg leading-relaxed">
+                    Setelah koma selama satu tahun, detektif Ethan mulai melihat roh-roh yang suaranya tidak didengar siapa pun. Bersama Hana, roh seorang pengacara, ia mengungkap konspirasi kelam di balik Menara <span class="text-[#E09F3E] font-semibold">BABEL</span>.
+                </p>
+
+                <!-- Menu Buttons -->
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <button onclick="startNewGame()" class="px-7 py-3 rounded-lg bg-[#C83E37] hover:bg-[#b5332d] text-white font-semibold tracking-wide shadow-[0_0_25px_rgba(200,62,55,0.45)] transition transform hover:-translate-y-0.5 cursor-pointer">
+                        ▶ Mulai
+                    </button>
+                    <button id="continue-btn" onclick="loadGame()" class="px-6 py-3 rounded-lg bg-[#151B26]/90 border border-[#4ECDC4]/50 hover:border-[#4ECDC4] text-[#4ECDC4] font-semibold tracking-wide transition transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        ↻ Lanjutkan
+                    </button>
+                    <button onclick="openModal('info-modal')" class="px-5 py-3 rounded-lg bg-slate-800/80 border border-slate-600 hover:border-[#E09F3E] text-slate-200 font-medium transition cursor-pointer">
+                        ◈ Tentang &amp; Alur
+                    </button>
+                    <button onclick="openModal('credits-modal')" class="px-5 py-3 rounded-lg bg-slate-800/80 border border-slate-600 hover:border-slate-400 text-slate-300 font-medium transition cursor-pointer">
+                        ★ Kredit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Credit Line -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2 border-t border-slate-800 pt-4">
+                <div>Karya: <strong class="text-slate-200">Kelvin</strong> | NIM <strong class="text-[#E09F3E]">37230017</strong></div>
+                <div>UAS Visual Book 2026 • Crime, Mystery &amp; Supernatural Drama</div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 3. GAMEPLAY SCREEN                        -->
+        <!-- ========================================= -->
+        <section id="game-screen" class="hidden relative z-20 w-full h-full flex-col justify-between">
+            
+            <!-- Top Navigation HUD -->
+            <header class="w-full px-3 sm:px-6 py-2.5 bg-[#0B0E14]/85 backdrop-blur-md border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 z-30">
+                <!-- Left: Location & Meters -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <span id="hud-location" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#151B26] border border-[#E09F3E]/50 text-[#E09F3E] tracking-wide">
+                        📍 Kantor Tim Ethan
+                    </span>
+                    <span id="hud-clues" class="px-2.5 py-1 rounded-full text-xs bg-slate-900/90 border border-slate-700 text-slate-200">
+                        🗂 Bukti: <strong id="clue-count" class="text-[#E09F3E]">0</strong>/3
+                    </span>
+                    <span id="hud-trust" class="px-2.5 py-1 rounded-full text-xs bg-slate-900/90 border border-[#4ECDC4]/40 text-[#4ECDC4]">
+                        ✦ Kepercayaan Hana: <strong id="trust-val">50</strong>%
+                    </span>
+                </div>
+
+                <!-- Right: Nav Controls -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="saveGame()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Simpan Progres">Simpan</button>
+                    <button onclick="loadGame()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Muat Progres">Muat</button>
+                    <button onclick="openLog()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Riwayat Dialog">Riwayat</button>
+                    <button id="auto-btn" onclick="toggleAuto()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">Auto</button>
+                    <button onclick="openModal('audio-modal')" id="hud-audio-btn" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-[#4ECDC4] border border-[#4ECDC4]/40 transition cursor-pointer" title="Pengaturan Audio / BGM">🎵 BGM</button>
+                    <button onclick="returnToMenu()" class="px-2.5 py-1 rounded text-xs bg-[#C83E37]/20 hover:bg-[#C83E37]/40 text-[#fca5a5] border border-[#C83E37]/40 transition cursor-pointer">Menu</button>
+                </div>
+            </header>
+
+            <!-- Center Stage: Character Portraits & Choices -->
+            <div class="relative flex-1 flex items-end justify-center px-4 overflow-hidden">
+                <!-- Portrait Layer -->
+                <div id="portrait-container" class="relative w-full max-w-4xl h-full flex items-end justify-center pointer-events-none pb-2">
+                    <!-- SVG Character Portrait injected here -->
+                </div>
+
+                <!-- Choice Buttons Overlay -->
+                <div id="choice-overlay" class="hidden absolute inset-0 bg-[#0B0E14]/65 backdrop-blur-[3px] flex flex-col items-center justify-center px-4 z-40">
+                    <div id="choice-header" class="text-xs uppercase tracking-[0.22em] text-[#E09F3E] font-semibold mb-3">
+                        ✦ Titik Pilihan Utama
+                    </div>
+                    <h3 id="choice-prompt" class="text-center text-base sm:text-lg font-medium text-white max-w-xl mb-5 drop-shadow"></h3>
+                    <div id="choice-list" class="w-full max-w-xl flex flex-col gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Dialogue Box -->
+            <div class="w-full px-3 sm:px-6 pb-4 z-30">
+                <div id="dialogue-box" onclick="handleDialogueClick()" class="dialogue-box max-w-4xl mx-auto rounded-2xl p-4 sm:p-5 cursor-pointer relative">
+                    <!-- Speaker Nameplate -->
+                    <div class="flex items-center justify-between mb-2">
+                        <div id="speaker-name" class="px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-slate-800 text-[#E09F3E] border border-[#E09F3E]/40">
+                            Narator
+                        </div>
+                        <div id="scene-tag" class="text-[11px] text-slate-400 tracking-wider uppercase"></div>
+                    </div>
+
+                    <!-- Dialogue Text -->
+                    <p id="dialogue-text" class="text-sm sm:text-base text-slate-100 leading-relaxed min-h-[3.6rem]"></p>
+
+                    <!-- Continue Indicator -->
+                    <div class="flex justify-end items-center mt-1 text-[11px] text-[#4ECDC4]">
+                        <span id="advance-hint" class="advance-arrow hidden">Klik / Spasi untuk lanjut ▼</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 4. ENDING SCREEN                          -->
+        <!-- ========================================= -->
+        <section id="ending-screen" class="hidden relative z-40 w-full h-full flex-col items-center justify-center p-6 bg-[#0B0E14]/92 backdrop-blur-md">
+            <div class="max-w-xl w-full bg-[#151B26] border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-2xl text-center">
+                <div id="ending-badge" class="inline-block px-4 py-1 rounded-full text-xs font-bold tracking-[0.2em] uppercase mb-3 bg-[#4ECDC4]/15 border border-[#4ECDC4]/50 text-[#4ECDC4]">
+                    TRUE ENDING
+                </div>
+                <h2 id="ending-title" class="font-title text-2xl sm:text-3xl font-bold text-white mb-2">Suara Keadilan</h2>
+                <p id="ending-desc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+
+                <!-- Summary Stats -->
+                <div class="bg-[#0B0E14]/80 border border-slate-800 rounded-xl p-4 text-left mb-6">
+                    <div class="text-xs uppercase tracking-widest text-[#E09F3E] font-semibold mb-2">Ringkasan Keputusan</div>
+                    <ul id="ending-choices-summary" class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside"></ul>
+                    <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between text-xs text-slate-400">
+                        <span>Bukti Terkumpul: <strong id="end-clues" class="text-[#E09F3E]">0/3</strong></span>
+                        <span>Kepercayaan Hana: <strong id="end-trust" class="text-[#4ECDC4]">0%</strong></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="startNewGame()" class="px-6 py-2.5 rounded-lg bg-[#C83E37] hover:bg-[#b5332d] text-white font-semibold text-sm transition cursor-pointer">
+                        ↻ Main Ulang
+                    </button>
+                    <button onclick="returnToMenu()" class="px-6 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition cursor-pointer">
+                        ⌂ Kembali ke Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- 5. MODALS (Log, Story Info, Credits)      -->
+        <!-- ========================================= -->
+        <!-- Dialogue Log Modal -->
+        <div id="log-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+                    <h3 class="font-semibold text-white">Riwayat Dialog</h3>
+                    <button onclick="closeModal('log-modal')" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+                </div>
+                <div id="log-content" class="p-5 overflow-y-auto space-y-3 text-sm"></div>
+            </div>
+        </div>
+
+        <!-- Story Info / Flowchart Modal -->
+        <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col">
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+                    <h3 class="font-semibold text-[#E09F3E]">Tentang Cerita &amp; Alur Pilihan</h3>
+                    <button onclick="closeModal('info-modal')" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+                </div>
+                <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <div>
+                        <div class="text-[#4ECDC4] font-semibold uppercase tracking-wider text-xs mb-1">Premis</div>
+                        <p>Ethan, mantan pasukan khusus yang koma selama setahun, terbangun sebagai detektif kepolisian dengan kemampuan melihat roh gentayangan yang jasadnya belum ditemukan.</p>
+                    </div>
+                    <div>
+                        <div class="text-[#4ECDC4] font-semibold uppercase tracking-wider text-xs mb-2">Struktur 3 Pilihan Utama (Branching Story)</div>
+                        <div class="space-y-2">
+                            <div class="p-3 rounded-lg bg-[#0B0E14] border border-slate-800">
+                                <strong class="text-[#E09F3E]">Pilihan 1 — Kantor Tim Ethan:</strong> Percayai insting Hana (membuka bukti langsung soal Theo &amp; +Kepercayaan) vs fokus bukti fisik bersama Gabriel.
+                            </div>
+                            <div class="p-3 rounded-lg bg-[#0B0E14] border border-slate-800">
+                                <strong class="text-[#E09F3E]">Pilihan 2 — Rumah Sakit / Perkotaan:</strong> Amankan ruang rawat Hana dari suruhan BABEL vs bantu Elana meretas server rahasia Menara BABEL.
+                            </div>
+                            <div class="p-3 rounded-lg bg-[#0B0E14] border border-slate-800">
+                                <strong class="text-[#E09F3E]">Pilihan 3 — Klimaks (BABEL &amp; Pengadilan):</strong> Jalur hukum formal di Pengadilan Terbuka vs siaran langsung ekspos publik saat konfrontasi dengan Benjamin.
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-[#4ECDC4] font-semibold uppercase tracking-wider text-xs mb-1">3 Kemungkinan Ending</div>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><strong>True Ending — Suara Keadilan:</strong> BABEL runtuh, arwah tenang, Hana siuman.</li>
+                            <li><strong>Bittersweet Ending — Harga Kebenaran:</strong> Keadilan menang, Hana masih dalam pemulihan panjang.</li>
+                            <li><strong>Bad / Cliffhanger Ending — Bayangan BABEL:</strong> Benjamin sempat menutupi kasusnya sementara waktu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credits Modal -->
+        <div id="credits-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-md text-center p-6 sm:p-7">
+                <div class="text-xs uppercase tracking-[0.25em] text-[#4ECDC4] mb-1">Kredit Produksi</div>
+                <h3 class="font-title text-2xl font-bold text-white mb-1">THE UNHEARD VOICE</h3>
+                <p class="text-xs text-slate-400 mb-5">Voice From The Other Side</p>
+
+                <div class="space-y-2.5 text-sm text-slate-300 border-y border-slate-800 py-4 mb-5">
+                    <div><span class="text-slate-400 text-xs block">Kreator, Penulis &amp; Desainer</span><strong class="text-white">Kelvin (NIM 37230017)</strong></div>
+                    <div><span class="text-slate-400 text-xs block">Mata Kuliah</span><strong class="text-[#E09F3E]">DIC03 – Visual Book (UAS 2026)</strong></div>
+                    <div><span class="text-slate-400 text-xs block">Genre</span>Crime, Drama, Misteri, Supernatural, Action</div>
+                    <div><span class="text-slate-400 text-xs block">BGM</span><span class="text-[#4ECDC4]">SIENNA SPIRO - The End Of The World (Instrumental)</span></div>
+                </div>
+
+                <button onclick="closeModal('credits-modal')" class="px-6 py-2 rounded-lg bg-[#151B26] border border-[#4ECDC4] text-[#4ECDC4] hover:bg-[#4ECDC4]/10 text-sm font-semibold transition cursor-pointer">
+                    Kembali ke Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Audio / BGM Settings Modal -->
+        <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-[#0B0E14]/60">
+                    <h3 class="font-semibold text-[#4ECDC4] flex items-center gap-2">
+                        <span>🎵</span> Pengaturan Audio / BGM
+                    </h3>
+                    <button onclick="closeModal('audio-modal')" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+                </div>
+
+                <div class="p-5 space-y-5 text-sm">
+                    <!-- Track Display -->
+                    <div class="p-3.5 rounded-xl bg-[#0B0E14] border border-slate-800 space-y-1.5">
+                        <div class="text-[11px] uppercase tracking-widest text-[#E09F3E] font-semibold">Lagu Latar (MP3 Terintegrasi)</div>
+                        <div id="bgm-track-name" class="text-white font-medium block leading-snug">
+                            BGM Utama (bgm.mp3)
+                        </div>
+                        <div id="bgm-status" class="text-xs text-slate-400 flex items-center gap-1.5 pt-1">
+                            <span id="bgm-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span id="bgm-status-text">Siap diputar</span>
+                        </div>
+                        <div class="pt-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] text-slate-200 cursor-pointer transition">
+                                <span>📂 Pilih File MP3 Lain / Lokal</span>
+                                <input type="file" accept="audio/mpeg,audio/mp3,audio/*" onchange="loadCustomMP3(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Play / Pause & Mute Controls -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="bgm-play-btn" onclick="toggleBGMPlay()" class="px-4 py-2.5 rounded-lg bg-[#4ECDC4]/15 border border-[#4ECDC4]/60 hover:bg-[#4ECDC4]/25 text-[#4ECDC4] font-semibold text-xs sm:text-sm transition cursor-pointer">
+                            ▶ Putar BGM
+                        </button>
+                        <button id="bgm-mute-btn" onclick="toggleBGMMute()" class="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#E09F3E] text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                            🔊 Bisukan BGM
+                        </button>
+                    </div>
+
+                    <!-- Volume Slider -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="bgm-volume-slider" class="text-slate-300 font-medium">Volume BGM</label>
+                            <span id="bgm-volume-label" class="font-bold text-[#4ECDC4]">50%</span>
+                        </div>
+                        <input id="bgm-volume-slider" type="range" min="0" max="100" value="50" oninput="setBGMVolume(this.value)" class="bgm-slider">
+                    </div>
+
+                    <!-- SFX Toggle -->
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-semibold text-slate-200">Efek Suara Antarmuka (SFX)</div>
+                            <div class="text-[11px] text-slate-400">Suara klik &amp; tombol pilihan</div>
+                        </div>
+                        <button id="sfx-toggle-btn" onclick="toggleAudio()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:border-[#E09F3E] transition cursor-pointer">
+                            🔇 Mati
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full text-xs font-semibold bg-[#151B26] border border-[#4ECDC4] text-[#4ECDC4] shadow-lg opacity-0 pointer-events-none">
+            Pesan tersimpan
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           HTML5 MP3 BGM ENGINE (Direct In-Game Audio)
+        ========================================================= */
+        const BGM_VOL_KEY = 'unheard_voice_bgm_vol_v1';
+        const BGM_MUTE_KEY = 'unheard_voice_bgm_mute_v1';
+
+        const bgmAudio = document.getElementById('bgm-audio');
+        let bgmPlaying = false;
+        let bgmMuted = localStorage.getItem(BGM_MUTE_KEY) === 'true';
+        let bgmVolume = parseInt(localStorage.getItem(BGM_VOL_KEY) ?? '50', 10);
+        if (isNaN(bgmVolume) || bgmVolume < 0 || bgmVolume > 100) bgmVolume = 50;
+
+        if (bgmAudio) {
+            bgmAudio.volume = bgmVolume / 100;
+            bgmAudio.muted = bgmMuted;
+            bgmAudio.addEventListener('play', () => {
+                bgmPlaying = true;
+                setBGMStatus('Memutar MP3 di dalam game', 'bg-[#4ECDC4] animate-pulse');
+                updateBGMUI();
+            });
+            bgmAudio.addEventListener('pause', () => {
+                bgmPlaying = false;
+                setBGMStatus('Dijeda', 'bg-slate-400');
+                updateBGMUI();
+            });
+            bgmAudio.addEventListener('error', () => {
+                bgmPlaying = false;
+                setBGMStatus('File bgm.mp3 belum ditemukan — silakan pilih file MP3 di atas', 'bg-[#E09F3E]');
+                updateBGMUI();
+            });
+        }
+
+        function loadCustomMP3(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !bgmAudio) return;
+            const url = URL.createObjectURL(file);
+            bgmAudio.src = url;
+            bgmAudio.load();
+            const trackEl = document.getElementById('bgm-track-name');
+            if (trackEl) trackEl.textContent = file.name;
+            playBGM();
+            showToast('MP3 dimuat: ' + file.name);
+        }
+
+        function setBGMStatus(text, dotClass) {
+            const txt = document.getElementById('bgm-status-text');
+            const dot = document.getElementById('bgm-status-dot');
+            if (txt) txt.textContent = text;
+            if (dot) dot.className = 'w-2 h-2 rounded-full ' + (dotClass || 'bg-slate-500');
+        }
+
+        function playBGM() {
+            if (!bgmAudio) return;
+            bgmAudio.volume = bgmVolume / 100;
+            bgmAudio.muted = bgmMuted;
+            const p = bgmAudio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    bgmPlaying = true;
+                    setBGMStatus('Memutar MP3 di dalam game', 'bg-[#4ECDC4] animate-pulse');
+                    updateBGMUI();
+                }).catch(() => {
+                    setBGMStatus('Klik "Putar BGM" atau pilih file MP3 lokal', 'bg-[#E09F3E]');
+                    updateBGMUI();
+                });
+            }
+        }
+
+        function pauseBGM() {
+            if (!bgmAudio) return;
+            bgmAudio.pause();
+            bgmPlaying = false;
+            setBGMStatus('Dijeda', 'bg-slate-400');
+            updateBGMUI();
+        }
+
+        function toggleBGMPlay() {
+            if (bgmPlaying) pauseBGM();
+            else playBGM();
+        }
+
+        function toggleBGMMute() {
+            bgmMuted = !bgmMuted;
+            localStorage.setItem(BGM_MUTE_KEY, String(bgmMuted));
+            if (bgmAudio) {
+                bgmAudio.muted = bgmMuted;
+                if (!bgmMuted) bgmAudio.volume = bgmVolume / 100;
+            }
+            updateBGMUI();
+            showToast(bgmMuted ? 'BGM dibisukan' : 'BGM diaktifkan');
+        }
+
+        function setBGMVolume(val) {
+            bgmVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+            localStorage.setItem(BGM_VOL_KEY, String(bgmVolume));
+            if (bgmAudio) {
+                bgmAudio.volume = bgmVolume / 100;
+                if (bgmVolume > 0 && bgmMuted) {
+                    bgmMuted = false;
+                    localStorage.setItem(BGM_MUTE_KEY, 'false');
+                    bgmAudio.muted = false;
+                }
+            }
+            updateBGMUI();
+        }
+
+        function updateBGMUI() {
+            const slider = document.getElementById('bgm-volume-slider');
+            const label = document.getElementById('bgm-volume-label');
+            const playBtn = document.getElementById('bgm-play-btn');
+            const muteBtn = document.getElementById('bgm-mute-btn');
+            const hudBtn = document.getElementById('hud-audio-btn');
+
+            if (slider) slider.value = bgmVolume;
+            if (label) label.textContent = bgmVolume + '%';
+            if (playBtn) playBtn.textContent = bgmPlaying ? '⏸ Jeda BGM' : '▶ Putar BGM';
+            if (muteBtn) {
+                muteBtn.textContent = bgmMuted ? '🔇 Aktifkan BGM' : '🔊 Bisukan BGM';
+                muteBtn.className = bgmMuted
+                    ? 'px-4 py-2.5 rounded-lg bg-[#C83E37]/20 border border-[#C83E37]/60 text-[#fca5a5] font-semibold text-xs sm:text-sm transition cursor-pointer'
+                    : 'px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#E09F3E] text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer';
+            }
+            if (hudBtn) {
+                hudBtn.textContent = bgmMuted ? '🔇 BGM' : (bgmPlaying ? '🎵 BGM' : '♫ BGM');
+            }
+        }
+
+        /* =========================================================
+           AUDIO ENGINE (Web Audio API - subtle SFX & optional click)
+        ========================================================= */
+        let audioCtx = null;
+        let audioEnabled = false;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.04) {
+            if (!audioEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const sfxBtn = document.getElementById('sfx-toggle-btn');
+            if (sfxBtn) {
+                sfxBtn.textContent = audioEnabled ? '🔊 Aktif' : '🔇 Mati';
+                sfxBtn.className = audioEnabled
+                    ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#4ECDC4]/60 bg-[#4ECDC4]/15 text-[#4ECDC4] transition cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-600 bg-slate-800 text-slate-300 hover:border-[#E09F3E] transition cursor-pointer';
+            }
+            if (audioEnabled) playTone(660, 0.12, 'triangle', 0.05);
+            showToast(audioEnabled ? 'Efek suara (SFX) diaktifkan' : 'Efek suara (SFX) dimatikan');
+        }
+
+        /* =========================================================
+           ATMOSPHERIC SVG BACKGROUNDS (5 Required Locations)
+        ========================================================= */
+        const BACKGROUNDS = {
+            kantor: {
+                name: 'Kantor Tim Ethan',
+                rain: false,
+                svg: `
+                <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#0B0E14"/></linearGradient>
+                        <radialGradient id="lampG" cx="50%" cy="20%" r="55%"><stop offset="0%" stop-color="#E09F3E" stop-opacity="0.28"/><stop offset="100%" stop-color="#E09F3E" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <rect width="1200" height="700" fill="url(#wallG)"/>
+                    <!-- City Window -->
+                    <rect x="760" y="90" width="330" height="290" rx="6" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+                    <rect x="780" y="180" width="45" height="200" fill="#1e293b"/>
+                    <rect x="840" y="135" width="60" height="245" fill="#1e293b"/>
+                    <rect x="920" y="160" width="52" height="220" fill="#1e293b"/>
+                    <rect x="990" y="120" width="75" height="260" fill="#1e293b"/>
+                    <!-- Window lights -->
+                    <g fill="#E09F3E" opacity="0.6">
+                        <rect x="855" y="160" width="8" height="8"/><rect x="872" y="185" width="8" height="8"/>
+                        <rect x="935" y="190" width="8" height="8"/><rect x="1010" y="150" width="10" height="10"/>
+                        <rect x="1035" y="210" width="10" height="10"/>
+                    </g>
+                    <line x1="925" y1="90" x2="925" y2="380" stroke="#334155" stroke-width="4"/>
+                    <line x1="760" y1="235" x2="1090" y2="235" stroke="#334155" stroke-width="4"/>
+                    <!-- Evidence Board -->
+                    <rect x="110" y="110" width="520" height="290" rx="4" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+                    <rect x="150" y="145" width="85" height="100" fill="#e2e8f0" opacity="0.85" transform="rotate(-4 190 195)"/>
+                    <rect x="290" y="155" width="90" height="110" fill="#cbd5e1" opacity="0.85" transform="rotate(3 335 210)"/>
+                    <rect x="440" y="140" width="110" height="90" fill="#f8fafc" opacity="0.82" transform="rotate(-2 495 185)"/>
+                    <rect x="220" y="275" width="110" height="80" fill="#fef3c7" opacity="0.8"/>
+                    <rect x="420" y="265" width="95" height="95" fill="#e2e8f0" opacity="0.8" transform="rotate(4 465 310)"/>
+                    <!-- Red Strings -->
+                    <g stroke="#C83E37" stroke-width="2.5" opacity="0.9">
+                        <line x1="190" y1="160" x2="335" y2="170"/>
+                        <line x1="335" y1="170" x2="495" y2="155"/>
+                        <line x1="190" y1="160" x2="275" y2="290"/>
+                        <line x1="335" y1="170" x2="465" y2="280"/>
+                        <line x1="495" y1="155" x2="465" y2="280"/>
+                    </g>
+                    <!-- Desk Silhouette -->
+                    <rect x="0" y="470" width="1200" height="230" fill="#0f172a"/>
+                    <line x1="0" y1="470" x2="1200" y2="470" stroke="#334155" stroke-width="3"/>
+                    <rect width="1200" height="700" fill="url(#lampG)"/>
+                </svg>`
+            },
+            perkotaan: {
+                name: 'Perkotaan 2023',
+                rain: true,
+                svg: `
+                <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="65%" stop-color="#152238"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+                    </defs>
+                    <rect width="1200" height="700" fill="url(#skyNight)"/>
+                    <!-- Moon / Glow -->
+                    <circle cx="960" cy="130" r="46" fill="#4ECDC4" opacity="0.16"/>
+                    <circle cx="960" cy="130" r="28" fill="#cbd5e1" opacity="0.22"/>
+                    <!-- Skyline -->
+                    <g fill="#0f172a">
+                        <rect x="40" y="290" width="110" height="410"/>
+                        <rect x="160" y="210" width="130" height="490"/>
+                        <rect x="310" y="320" width="95" height="380"/>
+                        <rect x="420" y="160" width="145" height="540"/>
+                        <rect x="590" y="260" width="120" height="440"/>
+                        <rect x="730" y="190" width="150" height="510"/>
+                        <rect x="900" y="275" width="130" height="425"/>
+                        <rect x="1045" y="220" width="120" height="480"/>
+                    </g>
+                    <!-- Neon Highlights -->
+                    <g fill="#4ECDC4" opacity="0.35">
+                        <rect x="180" y="240" width="10" height="10"/><rect x="210" y="270" width="10" height="10"/>
+                        <rect x="450" y="195" width="12" height="12"/><rect x="485" y="240" width="12" height="12"/>
+                        <rect x="765" y="230" width="12" height="12"/><rect x="815" y="280" width="12" height="12"/>
+                    </g>
+                    <g fill="#E09F3E" opacity="0.4">
+                        <rect x="70" y="330" width="12" height="12"/><rect x="630" y="300" width="12" height="12"/>
+                        <rect x="940" y="320" width="12" height="12"/><rect x="1085" y="270" width="12" height="12"/>
+                    </g>
+                    <!-- Wet Street -->
+                    <rect x="0" y="545" width="1200" height="155" fill="#080b10"/>
+                    <rect x="0" y="545" width="1200" height="2" fill="#4ECDC4" opacity="0.25"/>
+                </svg>`
+            },
+            rumahsakit: {
+                name: 'Rumah Sakit (Ruang Hana)',
+                rain: false,
+                svg: `
+                <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="hospG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#080d14"/></linearGradient>
+                        <radialGradient id="ecgGlow" cx="72%" cy="42%" r="35%"><stop offset="0%" stop-color="#4ECDC4" stop-opacity="0.25"/><stop offset="100%" stop-color="#4ECDC4" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <rect width="1200" height="700" fill="url(#hospG)"/>
+                    <rect width="1200" height="700" fill="url(#ecgGlow)"/>
+                    <!-- Curtain -->
+                    <rect x="80" y="60" width="210" height="520" fill="#1e293b" opacity="0.5"/>
+                    <line x1="130" y1="60" x2="130" y2="580" stroke="#334155" stroke-width="2"/>
+                    <line x1="190" y1="60" x2="190" y2="580" stroke="#334155" stroke-width="2"/>
+                    <line x1="245" y1="60" x2="245" y2="580" stroke="#334155" stroke-width="2"/>
+                    <!-- Hospital Bed Silhouette -->
+                    <rect x="330" y="420" width="440" height="50" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                    <rect x="350" y="395" width="90" height="30" rx="6" fill="#cbd5e1" opacity="0.28"/>
+                    <rect x="320" y="360" width="18" height="150" fill="#334155"/>
+                    <rect x="760" y="390" width="18" height="120" fill="#334155"/>
+                    <!-- Heart Monitor -->
+                    <rect x="815" y="210" width="230" height="150" rx="10" fill="#09111a" stroke="#4ECDC4" stroke-width="3"/>
+                    <polyline class="ecg-line" points="830,285 880,285 895,255 910,320 928,235 944,305 960,285 1030,285" fill="none" stroke="#4ECDC4" stroke-width="3.5" stroke-linecap="round"/>
+                    <text x="835" y="242" fill="#4ECDC4" font-size="16" font-family="Inter" font-weight="600">HR 62 BPM • KOMA</text>
+                </svg>`
+            },
+            pengadilan: {
+                name: 'Pengadilan Kota',
+                rain: false,
+                svg: `
+                <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="courtWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1410"/><stop offset="100%" stop-color="#0B0E14"/></linearGradient>
+                        <radialGradient id="spotG" cx="50%" cy="10%" r="55%"><stop offset="0%" stop-color="#E09F3E" stop-opacity="0.3"/><stop offset="100%" stop-color="#E09F3E" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <rect width="1200" height="700" fill="url(#courtWall)"/>
+                    <!-- Arched Pillars -->
+                    <g fill="#2b211a" stroke="#4a372a" stroke-width="2">
+                        <rect x="120" y="90" width="60" height="440"/>
+                        <rect x="330" y="90" width="60" height="440"/>
+                        <rect x="810" y="90" width="60" height="440"/>
+                        <rect x="1020" y="90" width="60" height="440"/>
+                    </g>
+                    <!-- Emblem of Justice -->
+                    <circle cx="600" cy="185" r="52" fill="none" stroke="#E09F3E" stroke-width="3" opacity="0.65"/>
+                    <line x1="600" y1="145" x2="600" y2="225" stroke="#E09F3E" stroke-width="3" opacity="0.65"/>
+                    <line x1="565" y1="168" x2="635" y2="168" stroke="#E09F3E" stroke-width="3" opacity="0.65"/>
+                    <!-- Judge Bench -->
+                    <rect x="270" y="340" width="660" height="190" fill="#2b1e16" stroke="#6b4c38" stroke-width="3"/>
+                    <rect x="250" y="325" width="700" height="22" fill="#3d2a1f"/>
+                    <rect width="1200" height="700" fill="url(#spotG)"/>
+                </svg>`
+            },
+            babel: {
+                name: 'Menara BABEL (Klimaks)',
+                rain: true,
+                svg: `
+                <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="babelSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c0d10"/><stop offset="60%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0B0E14"/></linearGradient>
+                    </defs>
+                    <rect width="1200" height="700" fill="url(#babelSky)"/>
+                    <!-- Imposing Tower -->
+                    <polygon points="440,700 475,85 725,85 760,700" fill="#0d111a" stroke="#C83E37" stroke-width="2.5"/>
+                    <rect x="520" y="55" width="160" height="30" fill="#1e293b"/>
+                    <text x="600" y="155" text-anchor="middle" fill="#C83E37" font-size="36" font-family="Cinzel" font-weight="700" letter-spacing="8">BABEL</text>
+                    <!-- Glowing red horizontal floors -->
+                    <g stroke="#C83E37" stroke-width="2" opacity="0.45">
+                        <line x1="485" y1="210" x2="715" y2="210"/>
+                        <line x1="478" y1="280" x2="722" y2="280"/>
+                        <line x1="470" y1="350" x2="730" y2="350"/>
+                        <line x1="462" y1="420" x2="738" y2="420"/>
+                        <line x1="454" y1="490" x2="746" y2="490"/>
+                    </g>
+                    <!-- Surrounding Towers -->
+                    <rect x="110" y="340" width="170" height="360" fill="#090c12"/>
+                    <rect x="920" y="310" width="180" height="390" fill="#090c12"/>
+                </svg>`
+            }
+        };
+
+        /* =========================================================
+           STYLIZED VECTOR CHARACTER PORTRAITS (SVG)
+        ========================================================= */
+        const CHARACTER_META = {
+            narator: { name: 'Narator', color: '#94A3B8', badge: 'border-slate-600 text-slate-300' },
+            ethan:   { name: 'Ethan (Detektif)', color: '#E09F3E', badge: 'border-[#E09F3E]/60 text-[#E09F3E]' },
+            hana:    { name: 'Hana (Roh Pengacara)', color: '#4ECDC4', badge: 'border-[#4ECDC4]/70 text-[#4ECDC4]' },
+            gabriel: { name: 'Gabriel (Junior)', color: '#60A5FA', badge: 'border-blue-400/60 text-blue-300' },
+            elana:   { name: 'Elana (Teknologi)', color: '#A78BFA', badge: 'border-purple-400/60 text-purple-300' },
+            theo:    { name: 'Theo (Antagonis)', color: '#F97316', badge: 'border-orange-400/60 text-orange-300' },
+            benjamin:{ name: 'Benjamin (CEO BABEL)', color: '#C83E37', badge: 'border-[#C83E37]/70 text-[#fca5a5]' }
+        };
+
+        function getPortraitSVG(charId) {
+            if (!charId || charId === 'narator') return '';
+
+            const portraits = {
+                ethan: `
+                <svg viewBox="0 0 300 420" class="h-[58vh] max-h-[430px] portrait-enter" style="filter: drop-shadow(0 12px 24px rgba(0,0,0,0.7)) drop-shadow(0 0 14px rgba(224,159,62,0.35));">
+                    <!-- Suit & Shoulders -->
+                    <path d="M55,420 L74,258 L150,236 L226,258 L245,420 Z" fill="#111827" stroke="#E09F3E" stroke-width="1.5"/>
+                    <!-- Shirt & Tie -->
+                    <polygon points="128,244 150,335 172,244" fill="#f1f5f9"/>
+                    <polygon points="145,256 155,256 159,340 150,356 141,340" fill="#1e293b"/>
+                    <!-- Lapels -->
+                    <path d="M128,244 L106,272 L134,335 Z" fill="#1f2937"/>
+                    <path d="M172,244 L194,272 L166,335 Z" fill="#1f2937"/>
+                    <!-- Neck & Face -->
+                    <rect x="132" y="202" width="36" height="46" fill="#d9b9a3"/>
+                    <ellipse cx="150" cy="146" rx="43" ry="55" fill="#ebd0bd"/>
+                    <!-- Spiky Detective Hair -->
+                    <path d="M102,138 L94,116 L112,110 L108,86 L132,90 L144,68 L162,86 L184,78 L188,104 L206,114 L196,142 Q178,104 150,104 Q122,104 102,138 Z" fill="#18181b"/>
+                    <!-- Sharp Brows & Eyes -->
+                    <path d="M120,136 L142,141" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M158,141 L180,136" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="132" cy="150" r="3.6" fill="#0f172a"/>
+                    <circle cx="168" cy="150" r="3.6" fill="#0f172a"/>
+                    <!-- Stoic Mouth -->
+                    <path d="M138,180 L162,180" stroke="#7c5240" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>`,
+                hana: `
+                <svg viewBox="0 0 300 420" class="h-[58vh] max-h-[430px] hana-glow portrait-enter">
+                    <!-- Flowing Spirit Hair Back -->
+                    <path d="M90,145 Q65,245 86,358 Q150,378 214,358 Q235,245 210,145 Z" fill="#1e293b" opacity="0.92"/>
+                    <!-- Lawyer Blazer -->
+                    <path d="M74,420 L90,264 L150,242 L210,264 L226,420 Z" fill="#3b5978" stroke="#4ECDC4" stroke-width="1.6"/>
+                    <polygon points="128,250 150,342 172,250" fill="#f8fafc"/>
+                    <!-- Neck & Face -->
+                    <rect x="136" y="204" width="28" height="44" fill="#ecd5c5"/>
+                    <ellipse cx="150" cy="146" rx="40" ry="51" fill="#f7e3d4"/>
+                    <!-- Hair Front Bangs -->
+                    <path d="M104,148 Q106,80 150,78 Q194,80 196,148 Q174,108 150,112 Q126,108 104,148 Z" fill="#1e293b"/>
+                    <!-- Gentle Eyes -->
+                    <circle cx="133" cy="148" r="3.8" fill="#0f172a"/>
+                    <circle cx="167" cy="148" r="3.8" fill="#0f172a"/>
+                    <circle cx="134" cy="146.5" r="1.1" fill="#ffffff"/>
+                    <circle cx="168" cy="146.5" r="1.1" fill="#ffffff"/>
+                    <!-- Soft Smile -->
+                    <path d="M139,177 Q150,185 161,177" stroke="#9d6b53" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <!-- Subtle Spirit Aura Ring -->
+                    <ellipse cx="150" cy="390" rx="85" ry="12" fill="none" stroke="#4ECDC4" stroke-width="1.5" opacity="0.45"/>
+                </svg>`,
+                benjamin: `
+                <svg viewBox="0 0 300 420" class="h-[60vh] max-h-[445px] portrait-enter" style="filter: drop-shadow(0 16px 28px rgba(0,0,0,0.85)) drop-shadow(0 0 16px rgba(200,62,55,0.4));">
+                    <!-- Broad Corporate Suit -->
+                    <path d="M32,420 L48,248 L150,224 L252,248 L268,420 Z" fill="#141418" stroke="#C83E37" stroke-width="2"/>
+                    <!-- White Shirt & Crimson Tie -->
+                    <polygon points="122,232 150,350 178,232" fill="#e2e8f0"/>
+                    <polygon points="142,246 158,246 164,348 150,368 136,348" fill="#8f1d1d"/>
+                    <!-- Heavy Neck & Face -->
+                    <rect x="122" y="192" width="56" height="44" fill="#d3b099"/>
+                    <ellipse cx="150" cy="138" rx="52" ry="56" fill="#e0bfa9"/>
+                    <!-- Short Hair -->
+                    <path d="M98,128 Q104,76 150,74 Q196,76 202,128 Q186,98 150,98 Q114,98 98,128 Z" fill="#27272a"/>
+                    <!-- Stern Brows & Eyes -->
+                    <path d="M116,126 L142,133" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M158,133 L184,126" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/>
+                    <circle cx="131" cy="142" r="3.6" fill="#09090b"/>
+                    <circle cx="169" cy="142" r="3.6" fill="#09090b"/>
+                    <!-- Frown -->
+                    <path d="M132,174 Q150,164 168,174" stroke="#6b3f2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                </svg>`,
+                gabriel: `
+                <svg viewBox="0 0 300 420" class="h-[58vh] max-h-[430px] portrait-enter">
+                    <path d="M60,420 L78,262 L150,240 L222,262 L240,420 Z" fill="#1e3a5f" stroke="#60A5FA" stroke-width="1.5"/>
+                    <polygon points="130,252 150,320 170,252" fill="#cbd5e1"/>
+                    <rect x="133" y="205" width="34" height="45" fill="#ddbda6"/>
+                    <ellipse cx="150" cy="148" rx="44" ry="56" fill="#ebd0bd"/>
+                    <path d="M104,140 Q108,82 150,79 Q195,82 196,142 Q178,108 150,108 Q122,108 104,140 Z" fill="#27272a"/>
+                    <circle cx="133" cy="149" r="3.5" fill="#1e293b"/>
+                    <circle cx="167" cy="149" r="3.5" fill="#1e293b"/>
+                    <path d="M138,179 Q150,188 162,179" stroke="#8a5a44" stroke-width="2.2" fill="none"/>
+                </svg>`,
+                elana: `
+                <svg viewBox="0 0 300 420" class="h-[58vh] max-h-[430px] portrait-enter">
+                    <path d="M96,145 Q84,260 98,350 L202,350 Q216,260 204,145 Z" fill="#1e1b2e"/>
+                    <path d="M72,420 L88,265 L150,245 L212,265 L228,420 Z" fill="#3b2d54" stroke="#A78BFA" stroke-width="1.5"/>
+                    <rect x="136" y="205" width="28" height="42" fill="#e6cbb8"/>
+                    <ellipse cx="150" cy="148" rx="41" ry="52" fill="#f3dccd"/>
+                    <path d="M106,146 Q110,82 150,82 Q192,82 194,146 Q172,112 150,114 Q128,112 106,146 Z" fill="#1e1b2e"/>
+                    <!-- Glasses -->
+                    <rect x="118" y="139" width="26" height="18" rx="4" fill="none" stroke="#A78BFA" stroke-width="2"/>
+                    <rect x="156" y="139" width="26" height="18" rx="4" fill="none" stroke="#A78BFA" stroke-width="2"/>
+                    <line x1="144" y1="147" x2="156" y2="147" stroke="#A78BFA" stroke-width="2"/>
+                    <circle cx="131" cy="148" r="3.2" fill="#0f172a"/>
+                    <circle cx="169" cy="148" r="3.2" fill="#0f172a"/>
+                    <path d="M139,178 Q150,185 161,178" stroke="#9d6b53" stroke-width="2" fill="none"/>
+                </svg>`,
+                theo: `
+                <svg viewBox="0 0 300 420" class="h-[58vh] max-h-[430px] portrait-enter">
+                    <path d="M62,420 L80,262 L150,238 L220,262 L238,420 Z" fill="#27272a" stroke="#F97316" stroke-width="1.5"/>
+                    <polygon points="128,248 150,330 172,248" fill="#18181b"/>
+                    <rect x="132" y="205" width="36" height="45" fill="#d8b9a3"/>
+                    <ellipse cx="150" cy="148" rx="44" ry="56" fill="#e6c8b3"/>
+                    <path d="M104,136 Q116,74 156,76 Q200,82 198,138 Q182,102 150,104 Q120,106 104,136 Z" fill="#09090b"/>
+                    <path d="M122,136 L142,143" stroke="#09090b" stroke-width="3.5"/>
+                    <path d="M158,143 L178,136" stroke="#09090b" stroke-width="3.5"/>
+                    <circle cx="133" cy="150" r="3.5" fill="#09090b"/>
+                    <circle cx="167" cy="150" r="3.5" fill="#09090b"/>
+                    <!-- Smirk -->
+                    <path d="M138,182 Q154,180 165,174" stroke="#7c2d12" stroke-width="2.2" fill="none"/>
+                </svg>`
+            };
+            return portraits[charId] || '';
+        }
+
+        /* =========================================================
+           BRANCHING STORY SCRIPT (Indonesian - 3 Major Choices)
+        ========================================================= */
+        const STORY = {
+            start: {
+                bg: 'perkotaan',
+                tag: 'Prolog • 2023',
+                char: 'narator',
+                text: 'Tahun 2023. Di balik gemerlap gedung kota yang diguyur hujan, terdapat suara-suara yang tidak pernah didengar oleh siapa pun… suara mereka yang belum pergi dengan tenang.',
+                next: 'open2'
+            },
+            open2: {
+                bg: 'perkotaan',
+                tag: 'Prolog • Ethan',
+                char: 'ethan',
+                text: 'Satu tahun koma akibat misi pasukan khusus mengubah hidupku. Sejak terbangun dan bekerja sebagai detektif, mataku bisa melihat roh-roh yang terjebak di bumi karena jasad mereka belum ditemukan.',
+                next: 'open3'
+            },
+            open3: {
+                bg: 'kantor',
+                tag: 'Bab 1 • Pertemuan',
+                char: 'hana',
+                text: 'Detektif Ethan… akhirnya aku menemukan seseorang yang benar-benar bisa mendengarku. Namaku Hana. Aku seorang pengacara, tetapi aku bahkan tidak ingat bagaimana aku menjadi roh seperti ini.',
+                next: 'open4'
+            },
+            open4: {
+                bg: 'kantor',
+                tag: 'Bab 1 • Tim Investigasi',
+                char: 'gabriel',
+                text: 'Senior, kau sedang bicara sendiri lagi di depan papan bukti? Baiklah, aku tetap membantumu… walau jujur aku masih ragu soal teori “arwah” ini.',
+                next: 'open5'
+            },
+            open5: {
+                bg: 'kantor',
+                tag: 'Bab 1 • Bergabungnya Elana',
+                char: 'elana',
+                text: 'Tunggu, aku percaya pada kalian! Aku Elana, mahasiswi Teknologi Komputer. Sejak koma waktu SMA, aku juga bisa melihat arwah. Biarkan aku bantu melacak data kasus ini.',
+                next: 'choice1_intro'
+            },
+            choice1_intro: {
+                bg: 'kantor',
+                tag: 'Titik Pilihan Utama 1',
+                char: 'hana',
+                text: 'Berkas orang hilang ini semuanya mengarah ke anak perusahaan milik BABEL. Tapi waktunya sempit… langkah mana yang akan kau pilih, Ethan?',
+                choice: {
+                    label: 'Pilihan Utama 1 • Investigasi Awal',
+                    prompt: 'Bagaimana tim memulai penyelidikan terhadap kasus pertama ini?',
+                    options: [
+                        {
+                            text: 'A. Percayai insting Hana dan telusuri laporan orang hilang di anak perusahaan BABEL.',
+                            tag: '+Kepercayaan Hana • +1 Bukti',
+                            effect: (s) => { s.trust += 25; s.clues += 1; s.choices.push('Pilihan 1: Mempercayai insting Hana soal BABEL'); },
+                            next: 'c1_a'
+                        },
+                        {
+                            text: 'B. Fokus pada bukti fisik kepolisian bersama Gabriel terlebih dahulu.',
+                            tag: 'Dukungan Polisi • Tempo Aman',
+                            effect: (s) => { s.trust += 5; s.choices.push('Pilihan 1: Fokus bukti fisik kepolisian bersama Gabriel'); },
+                            next: 'c1_b'
+                        }
+                    ]
+                }
+            },
+            c1_a: {
+                bg: 'kantor',
+                tag: 'Cabang A • Insting Arwah',
+                char: 'hana',
+                text: 'Terima kasih sudah mempercayaiku, Ethan! Lihat catatan ini… nama “Theo”, putra CEO BABEL, muncul di tiga laporan korban yang menghilang.',
+                next: 'conflict1'
+            },
+            c1_b: {
+                bg: 'kantor',
+                tag: 'Cabang B • Prosedur Polisi',
+                char: 'gabriel',
+                text: 'Laporan forensik fisik kita sudah kuat, tapi anehnya beberapa berkas penting mendadak hilang dari arsip. Ada pihak besar yang menutupinya dari dalam.',
+                next: 'conflict1'
+            },
+            conflict1: {
+                bg: 'perkotaan',
+                tag: 'Bab 2 • Konflik Utama',
+                char: 'theo',
+                text: 'Heh, detektif kecil berani mengusik namaku? Ayahku memiliki seluruh kota ini. Kalian tidak akan pernah bisa membuktikan apa pun!',
+                next: 'conflict2'
+            },
+            conflict2: {
+                bg: 'rumahsakit',
+                tag: 'Bab 2 • Rahasia Hana',
+                char: 'elana',
+                text: 'Ethan! Aku baru saja mengecek catatan rumah sakit. Hana sebenarnya belum meninggal… tubuh fisiknya ada di ruangan ini, dalam kondisi koma karena diincar saat menyelidiki BABEL!',
+                next: 'choice2_intro'
+            },
+            choice2_intro: {
+                bg: 'rumahsakit',
+                tag: 'Titik Pilihan Utama 2',
+                char: 'hana',
+                text: 'Jadi itu alasannya ingatanku terputus… Ethan, orang suruhan Benjamin pasti akan segera datang ke sini untuk membungkamku. Apa yang harus kita lakukan?',
+                choice: {
+                    label: 'Pilihan Utama 2 • Krisis Hana & Bukti',
+                    prompt: 'Pilih prioritas tim menghadapi ancaman orang suruhan BABEL:',
+                    options: [
+                        {
+                            text: 'A. Segera amankan ruang rawat Hana di Rumah Sakit dari orang suruhan BABEL.',
+                            tag: '+Kepercayaan Hana • Hana Aman',
+                            effect: (s) => { s.trust += 25; s.hanaSafe = true; s.choices.push('Pilihan 2: Mengamankan ruang rawat Hana di Rumah Sakit'); },
+                            next: 'c2_a'
+                        },
+                        {
+                            text: 'B. Bantu Elana meretas server rahasia di Menara BABEL terlebih dahulu.',
+                            tag: '+1 Bukti Rahasia • Risiko Tinggi',
+                            effect: (s) => { s.clues += 1; s.trust -= 5; s.choices.push('Pilihan 2: Membantu Elana meretas server rahasia BABEL'); },
+                            next: 'c2_b'
+                        }
+                    ]
+                }
+            },
+            c2_a: {
+                bg: 'rumahsakit',
+                tag: 'Cabang A • Perlindungan Hana',
+                char: 'gabriel',
+                text: 'Pintu ruang rawat sudah kami jaga ketat. Orang suruhan BABEL berhasil kami tahan di koridor. Tubuh Hana aman untuk sekarang!',
+                next: 'climax1'
+            },
+            c2_b: {
+                bg: 'babel',
+                tag: 'Cabang B • Peretasan Server',
+                char: 'elana',
+                text: 'Berhasil! Aku mengunduh seluruh catatan penggelapan dan daftar korban dari server BABEL! Tapi alarm keamanan berbunyi… kita harus segera bergerak!',
+                next: 'climax1'
+            },
+            climax1: {
+                bg: 'babel',
+                tag: 'Bab 3 • Klimaks Menara BABEL',
+                char: 'benjamin',
+                text: 'Detektif Ethan… aku bisa saja menghapus kasusmu dengan satu tanda tangan. Dunia ini dibangun oleh kekuasaan, bukan oleh bisikan orang-orang yang sudah tiada.',
+                next: 'choice3_intro'
+            },
+            choice3_intro: {
+                bg: 'babel',
+                tag: 'Titik Pilihan Utama 3',
+                char: 'ethan',
+                text: 'Suara para korban tidak akan pernah bisa kau bungkam lagi, Benjamin. Ini saatnya menentukan bagaimana kebenaran akan diungkap.',
+                choice: {
+                    label: 'Pilihan Utama 3 • Klimaks Akhir',
+                    prompt: 'Bagaimana Ethan dan tim menjatuhkan kekuasaan CEO Benjamin?',
+                    options: [
+                        {
+                            text: 'A. Bawa semua bukti secara legal ke Pengadilan Terbuka bersama kesaksian tim.',
+                            tag: 'Jalur Keadilan Formal',
+                            effect: (s) => { s.clues += 1; s.choices.push('Pilihan 3: Membawa bukti ke Pengadilan Terbuka'); },
+                            next: 'ending_calc'
+                        },
+                        {
+                            text: 'B. Siarkan langsung bukti kebusukan BABEL ke seluruh kota saat konfrontasi.',
+                            tag: 'Jalur Ekspos Publik',
+                            effect: (s) => { s.trust += 10; s.choices.push('Pilihan 3: Menyiarkan langsung bukti BABEL ke seluruh kota'); },
+                            next: 'ending_calc'
+                        }
+                    ]
+                }
+            },
+            ending_calc: {
+                bg: 'pengadilan',
+                tag: 'Resolusi',
+                char: 'narator',
+                text: 'Semua keputusan telah diambil. Saat palu keadilan diketuk dan cahaya pagi menyingsing di kota, takdir BABEL dan Hana pun ditentukan…',
+                isEndingTrigger: true
+            }
+        };
+
+        /* =========================================================
+           GAME STATE & ENGINE
+        ========================================================= */
+        const SAVE_KEY = 'unheard_voice_save_v1';
+        let state = {
+            nodeId: 'start',
+            clues: 0,
+            trust: 50,
+            hanaSafe: false,
+            choices: [],
+            log: []
+        };
+
+        let typingTimer = null;
+        let isTyping = false;
+        let fullText = '';
+        let autoMode = false;
+        let autoTimer = null;
+
+        function initApp() {
+            renderBackground('perkotaan');
+            updateContinueButton();
+            updateBGMUI();
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !document.getElementById('game-screen').classList.contains('hidden')) {
+                    const choiceHidden = document.getElementById('choice-overlay').classList.contains('hidden');
+                    if (choiceHidden) handleDialogueClick();
+                }
+            });
+        }
+
+        function updateContinueButton() {
+            const hasSave = !!localStorage.getItem(SAVE_KEY);
+            document.getElementById('continue-btn').disabled = !hasSave;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.opacity = '1';
+            t.style.transform = 'translate(-50%, 0)';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => {
+                t.style.opacity = '0';
+                t.style.transform = 'translate(-50%, -8px)';
+            }, 2200);
+        }
+
+        function openModal(id) {
+            playTone(540, 0.06, 'sine', 0.03);
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            playTone(400, 0.06, 'sine', 0.03);
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function renderBackground(bgKey) {
+            const bg = BACKGROUNDS[bgKey] || BACKGROUNDS.kantor;
+            document.getElementById('bg-layer').innerHTML = bg.svg;
+            document.getElementById('hud-location').textContent = '📍 ' + bg.name;
+            const rain = document.getElementById('rain-layer');
+            if (bg.rain) rain.classList.add('active');
+            else rain.classList.remove('active');
+        }
+
+        function updateHUD() {
+            document.getElementById('clue-count').textContent = Math.min(3, state.clues);
+            document.getElementById('trust-val').textContent = Math.max(0, Math.min(100, state.trust));
+        }
+
+        function startNewGame() {
+            playTone(620, 0.14, 'triangle', 0.05);
+            playBGM();
+            state = { nodeId: 'start', clues: 0, trust: 50, hanaSafe: false, choices: [], log: [] };
+            autoMode = false;
+            document.getElementById('auto-btn').classList.remove('text-[#4ECDC4]', 'border-[#4ECDC4]');
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('ending-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            renderNode('start');
+        }
+
+        function returnToMenu() {
+            clearTimeout(autoTimer);
+            clearInterval(typingTimer);
+            autoMode = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('ending-screen').classList.add('hidden');
+            document.getElementById('ending-screen').classList.remove('flex');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            renderBackground('perkotaan');
+            updateContinueButton();
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+                playTone(720, 0.08, 'sine', 0.04);
+                showToast('✓ Progres permainan berhasil disimpan');
+                updateContinueButton();
+            } catch (e) {
+                showToast('Gagal menyimpan progres');
+            }
+        }
+
+        function loadGame() {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) {
+                showToast('Belum ada data simpanan');
+                return;
+            }
+            try {
+                state = JSON.parse(raw);
+                playBGM();
+                document.getElementById('menu-screen').classList.add('hidden');
+                document.getElementById('ending-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                document.getElementById('game-screen').classList.add('flex');
+                renderNode(state.nodeId, false);
+                showToast('↻ Progres berhasil dimuat');
+            } catch (e) {
+                showToast('Data simpanan rusak');
+            }
+        }
+
+        function toggleAuto() {
+            autoMode = !autoMode;
+            const btn = document.getElementById('auto-btn');
+            if (autoMode) {
+                btn.classList.add('text-[#4ECDC4]', 'border-[#4ECDC4]');
+                showToast('Mode Auto aktif');
+                scheduleAuto();
+            } else {
+                btn.classList.remove('text-[#4ECDC4]', 'border-[#4ECDC4]');
+                clearTimeout(autoTimer);
+                showToast('Mode Auto mati');
+            }
+        }
+
+        function scheduleAuto() {
+            clearTimeout(autoTimer);
+            const node = STORY[state.nodeId];
+            if (autoMode && node && !node.choice && !isTyping) {
+                autoTimer = setTimeout(() => advanceStory(), 2200);
+            }
+        }
+
+        function renderNode(nodeId, pushLog = true) {
+            const node = STORY[nodeId];
+            if (!node) return;
+            state.nodeId = nodeId;
+
+            renderBackground(node.bg);
+            updateHUD();
+
+            // Portrait
+            document.getElementById('portrait-container').innerHTML = getPortraitSVG(node.char);
+
+            // Speaker badge
+            const meta = CHARACTER_META[node.char] || CHARACTER_META.narator;
+            const nameEl = document.getElementById('speaker-name');
+            nameEl.textContent = meta.name;
+            nameEl.className = `px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-slate-900 border ${meta.badge}`;
+            document.getElementById('scene-tag').textContent = node.tag || '';
+
+            // Hide choice overlay
+            document.getElementById('choice-overlay').classList.add('hidden');
+            document.getElementById('advance-hint').classList.add('hidden');
+
+            // Typewriter
+            fullText = node.text;
+            const textEl = document.getElementById('dialogue-text');
+            textEl.textContent = '';
+            clearInterval(typingTimer);
+            clearTimeout(autoTimer);
+            isTyping = true;
+
+            if (pushLog) {
+                state.log.push({ speaker: meta.name, color: meta.color, text: node.text });
+            }
+
+            let idx = 0;
+            typingTimer = setInterval(() => {
+                textEl.textContent += fullText[idx];
+                idx++;
+                if (idx >= fullText.length) {
+                    finishTyping(node);
+                }
+            }, 18);
+        }
+
+        function finishTyping(node) {
+            clearInterval(typingTimer);
+            isTyping = false;
+            document.getElementById('dialogue-text').textContent = fullText;
+            if (node.choice) {
+                showChoices(node.choice);
+            } else {
+                document.getElementById('advance-hint').classList.remove('hidden');
+                scheduleAuto();
+            }
+        }
+
+        function handleDialogueClick() {
+            const node = STORY[state.nodeId];
+            if (!node) return;
+            if (isTyping) {
+                finishTyping(node);
+            } else if (!node.choice) {
+                playTone(460, 0.05, 'sine', 0.025);
+                advanceStory();
+            }
+        }
+
+        function advanceStory() {
+            const node = STORY[state.nodeId];
+            if (!node) return;
+            if (node.isEndingTrigger) {
+                showEnding();
+                return;
+            }
+            if (node.next) renderNode(node.next);
+        }
+
+        function showChoices(choiceObj) {
+            clearTimeout(autoTimer);
+            const overlay = document.getElementById('choice-overlay');
+            document.getElementById('choice-header').textContent = '✦ ' + choiceObj.label;
+            document.getElementById('choice-prompt').textContent = choiceObj.prompt;
+            const list = document.getElementById('choice-list');
+            list.innerHTML = '';
+
+            choiceObj.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full text-left px-5 py-3.5 rounded-xl text-white cursor-pointer flex flex-col gap-1';
+                btn.innerHTML = `
+                    <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+                    <span class="text-[11px] text-[#4ECDC4] tracking-wide">${opt.tag}</span>
+                `;
+                btn.onclick = () => {
+                    playTone(680, 0.12, 'triangle', 0.05);
+                    if (opt.effect) opt.effect(state);
+                    overlay.classList.add('hidden');
+                    renderNode(opt.next);
+                };
+                list.appendChild(btn);
+            });
+            overlay.classList.remove('hidden');
+        }
+
+        function showEnding() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            const endScreen = document.getElementById('ending-screen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('flex');
+
+            const badge = document.getElementById('ending-badge');
+            const title = document.getElementById('ending-title');
+            const desc = document.getElementById('ending-desc');
+
+            if (state.trust >= 80 && state.clues >= 2) {
+                badge.textContent = 'TRUE ENDING';
+                badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold tracking-[0.2em] uppercase mb-3 bg-[#4ECDC4]/15 border border-[#4ECDC4]/60 text-[#4ECDC4]';
+                title.textContent = 'Suara Keadilan';
+                desc.textContent = 'Seluruh bukti kebusukan BABEL tak terbantahkan. CEO Benjamin dijatuhi hukuman berat, arwah para korban akhirnya pergi dengan tenang, dan Hana membuka matanya dari koma untuk kembali bersama Ethan.';
+            } else if (state.clues >= 2 || state.trust >= 70) {
+                badge.textContent = 'BITTERSWEET ENDING';
+                badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold tracking-[0.2em] uppercase mb-3 bg-[#E09F3E]/15 border border-[#E09F3E]/60 text-[#E09F3E]';
+                title.textContent = 'Harga Kebenaran';
+                desc.textContent = 'Keruntuhan BABEL terungkap ke seluruh negeri dan keadilan berhasil ditegakkan. Namun perjuangan berat meninggalkan bekas—Hana masih membutuhkan waktu pemulihan panjang sebelum benar-benar pulih.';
+            } else {
+                badge.textContent = 'BAD / CLIFFHANGER ENDING';
+                badge.className = 'inline-block px-4 py-1 rounded-full text-xs font-bold tracking-[0.2em] uppercase mb-3 bg-[#C83E37]/20 border border-[#C83E37]/60 text-[#fca5a5]';
+                title.textContent = 'Bayangan BABEL';
+                desc.textContent = 'Bukti yang belum lengkap memberi celah bagi Benjamin untuk sementara menutupi kasusnya. Ethan, Gabriel, dan Elana berjanji tidak akan berhenti hingga kebenaran sepenuhnya terungkap.';
+            }
+
+            const sumEl = document.getElementById('ending-choices-summary');
+            sumEl.innerHTML = '';
+            state.choices.forEach((c) => {
+                const li = document.createElement('li');
+                li.textContent = c;
+                sumEl.appendChild(li);
+            });
+            document.getElementById('end-clues').textContent = Math.min(3, state.clues) + '/3';
+            document.getElementById('end-trust').textContent = Math.max(0, Math.min(100, state.trust)) + '%';
+        }
+
+        function openLog() {
+            const container = document.getElementById('log-content');
+            container.innerHTML = '';
+            if (state.log.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 text-center">Belum ada riwayat dialog.</p>';
+            } else {
+                state.log.forEach((entry) => {
+                    const div = document.createElement('div');
+                    div.className = 'border-b border-slate-800/80 pb-2';
+                    div.innerHTML = `<div class="text-xs font-bold mb-0.5" style="color:${entry.color}">${entry.speaker}</div><div class="text-slate-200">${entry.text}</div>`;
+                    container.appendChild(div);
+                });
+            }
+            openModal('log-modal');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
