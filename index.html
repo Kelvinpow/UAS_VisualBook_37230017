@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>THE UNHEARD VOICE: Voice From The Other Side</title>
-    <!-- Tailwind CSS -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
+
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -33,7 +33,7 @@
 
         .font-title { font-family: 'Cinzel', serif; }
 
-        /* Rain Animation for Perkotaan / Noir mood */
+
         .rain-layer {
             position: absolute;
             inset: 0;
@@ -53,7 +53,7 @@
             100% { background-position: -24px 65px; }
         }
 
-        /* Subtle spectral aura for Hana */
+
         .hana-glow {
             filter: drop-shadow(0 0 18px rgba(78, 205, 196, 0.65));
             animation: floatSpirit 4.2s ease-in-out infinite;
@@ -63,7 +63,7 @@
             50% { transform: translateY(-9px); }
         }
 
-        /* Transparent-background game character sprites (blends directly onto dark noir scenes) */
+
         .char-sprite {
             height: 60vh;
             max-height: 460px;
@@ -95,7 +95,7 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Heartbeat pulse for Hospital ECG */
+  
         .ecg-line {
             stroke-dasharray: 420;
             stroke-dashoffset: 420;
@@ -106,7 +106,7 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Dialogue glassmorphism */
+
         .dialogue-box {
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(11, 14, 20, 0.96) 100%);
             backdrop-filter: blur(12px);
@@ -114,7 +114,7 @@
             box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
         }
 
-        /* Glowing Choice Buttons */
+   
         .choice-btn {
             background: linear-gradient(90deg, rgba(21, 27, 38, 0.95) 0%, rgba(30, 41, 59, 0.92) 100%);
             border: 1px solid rgba(224, 159, 62, 0.5);
@@ -126,7 +126,7 @@
             transform: translateY(-2px);
         }
 
-        /* Blinking cursor */
+ 
         .advance-arrow {
             animation: bounceArrow 1.1s infinite;
         }
@@ -135,16 +135,16 @@
             50% { transform: translateY(4px); opacity: 0.4; }
         }
 
-        /* Toast notification */
+
         .toast {
             transition: opacity 0.35s ease, transform 0.35s ease;
         }
-        /* Custom scrollbar for log/modals */
+
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0B0E14; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
 
-        /* Noir Range Slider for BGM Volume */
+
         input[type="range"].bgm-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -179,24 +179,20 @@
 </head>
 <body class="w-screen h-screen relative overflow-hidden">
 
-    <!-- Native HTML5 Audio BGM (Plays MP3 directly inside the game) -->
+   
     <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
 
-    <!-- Main Container -->
+
     <div id="app" class="relative w-full h-full flex flex-col">
 
-        <!-- ========================================= -->
-        <!-- 1. BACKGROUND LAYERS (SVG / CSS Scenes)   -->
-        <!-- ========================================= -->
+
         <div id="bg-layer" class="absolute inset-0 z-0 transition-all duration-700">
-            <!-- Dynamically injected SVG location artwork -->
+       
         </div>
         <div id="rain-layer" class="rain-layer z-[1]"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-[#0B0E14] via-transparent to-[#0B0E14]/60 pointer-events-none z-[2]"></div>
 
-        <!-- ========================================= -->
-        <!-- 2. MAIN MENU SCREEN                       -->
-        <!-- ========================================= -->
+
         <section id="menu-screen" class="relative z-30 w-full h-full flex flex-col justify-between p-6 md:p-12 bg-[#0B0E14]/75 backdrop-blur-sm">
             <!-- Top Badge -->
             <div class="flex items-center justify-between">
@@ -209,7 +205,7 @@
                 </button>
             </div>
 
-            <!-- Title Block -->
+         
             <div class="max-w-2xl my-auto">
                 <div class="inline-block px-3 py-1 mb-4 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase bg-[#C83E37]/20 border border-[#C83E37]/50 text-[#fca5a5]">
                     Interactive Visual Novel
@@ -224,7 +220,7 @@
                     Setelah koma selama satu tahun, detektif Ethan mulai melihat roh-roh yang suaranya tidak didengar siapa pun. Bersama Hana, roh seorang pengacara, ia mengungkap konspirasi kelam di balik Menara <span class="text-[#E09F3E] font-semibold">BABEL</span>.
                 </p>
 
-                <!-- Menu Buttons -->
+           
                 <div class="mt-8 flex flex-wrap gap-3">
                     <button onclick="startNewGame()" class="px-7 py-3 rounded-lg bg-[#C83E37] hover:bg-[#b5332d] text-white font-semibold tracking-wide shadow-[0_0_25px_rgba(200,62,55,0.45)] transition transform hover:-translate-y-0.5 cursor-pointer">
                         ▶ Mulai
@@ -241,21 +237,18 @@
                 </div>
             </div>
 
-            <!-- Footer Credit Line -->
+   
             <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-400 gap-2 border-t border-slate-800 pt-4">
                 <div>Karya: <strong class="text-slate-200">Kelvin</strong> | NIM <strong class="text-[#E09F3E]">37230017</strong></div>
                 <div>UAS Visual Book 2026 • Crime, Mystery &amp; Supernatural Drama</div>
             </div>
         </section>
 
-        <!-- ========================================= -->
-        <!-- 3. GAMEPLAY SCREEN                        -->
-        <!-- ========================================= -->
         <section id="game-screen" class="hidden relative z-20 w-full h-full flex-col justify-between">
             
-            <!-- Top Navigation HUD -->
+   
             <header class="w-full px-3 sm:px-6 py-2.5 bg-[#0B0E14]/85 backdrop-blur-md border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 z-30">
-                <!-- Left: Location & Meters -->
+        
                 <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                     <span id="hud-location" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#151B26] border border-[#E09F3E]/50 text-[#E09F3E] tracking-wide">
                         📍 Kantor Tim Ethan
@@ -268,7 +261,7 @@
                     </span>
                 </div>
 
-                <!-- Right: Nav Controls -->
+      
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <button onclick="saveGame()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Simpan Progres">Simpan</button>
                     <button onclick="loadGame()" class="px-2.5 py-1 rounded text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" title="Muat Progres">Muat</button>
@@ -279,14 +272,14 @@
                 </div>
             </header>
 
-            <!-- Center Stage: Character Portraits & Choices -->
+
             <div class="relative flex-1 flex items-end justify-center px-4 overflow-hidden">
-                <!-- Portrait Layer -->
+  
                 <div id="portrait-container" class="relative w-full max-w-4xl h-full flex items-end justify-center pointer-events-none pb-2">
-                    <!-- SVG Character Portrait injected here -->
+             
                 </div>
 
-                <!-- Choice Buttons Overlay -->
+           
                 <div id="choice-overlay" class="hidden absolute inset-0 bg-[#0B0E14]/65 backdrop-blur-[3px] flex flex-col items-center justify-center px-4 z-40">
                     <div id="choice-header" class="text-xs uppercase tracking-[0.22em] text-[#E09F3E] font-semibold mb-3">
                         ✦ Titik Pilihan Utama
@@ -296,10 +289,10 @@
                 </div>
             </div>
 
-            <!-- Bottom Dialogue Box -->
+            
             <div class="w-full px-3 sm:px-6 pb-4 z-30">
                 <div id="dialogue-box" onclick="handleDialogueClick()" class="dialogue-box max-w-4xl mx-auto rounded-2xl p-4 sm:p-5 cursor-pointer relative">
-                    <!-- Speaker Nameplate -->
+               
                     <div class="flex items-center justify-between mb-2">
                         <div id="speaker-name" class="px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-slate-800 text-[#E09F3E] border border-[#E09F3E]/40">
                             Narator
@@ -307,10 +300,10 @@
                         <div id="scene-tag" class="text-[11px] text-slate-400 tracking-wider uppercase"></div>
                     </div>
 
-                    <!-- Dialogue Text -->
+                  
                     <p id="dialogue-text" class="text-sm sm:text-base text-slate-100 leading-relaxed min-h-[3.6rem]"></p>
 
-                    <!-- Continue Indicator -->
+                   
                     <div class="flex justify-end items-center mt-1 text-[11px] text-[#4ECDC4]">
                         <span id="advance-hint" class="advance-arrow hidden">Klik / Spasi untuk lanjut ▼</span>
                     </div>
@@ -318,9 +311,7 @@
             </div>
         </section>
 
-        <!-- ========================================= -->
-        <!-- 4. ENDING SCREEN                          -->
-        <!-- ========================================= -->
+  
         <section id="ending-screen" class="hidden relative z-40 w-full h-full flex-col items-center justify-center p-6 bg-[#0B0E14]/92 backdrop-blur-md">
             <div class="max-w-xl w-full bg-[#151B26] border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-2xl text-center">
                 <div id="ending-badge" class="inline-block px-4 py-1 rounded-full text-xs font-bold tracking-[0.2em] uppercase mb-3 bg-[#4ECDC4]/15 border border-[#4ECDC4]/50 text-[#4ECDC4]">
@@ -329,7 +320,7 @@
                 <h2 id="ending-title" class="font-title text-2xl sm:text-3xl font-bold text-white mb-2">Suara Keadilan</h2>
                 <p id="ending-desc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
 
-                <!-- Summary Stats -->
+         
                 <div class="bg-[#0B0E14]/80 border border-slate-800 rounded-xl p-4 text-left mb-6">
                     <div class="text-xs uppercase tracking-widest text-[#E09F3E] font-semibold mb-2">Ringkasan Keputusan</div>
                     <ul id="ending-choices-summary" class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside"></ul>
@@ -350,10 +341,7 @@
             </div>
         </section>
 
-        <!-- ========================================= -->
-        <!-- 5. MODALS (Log, Story Info, Credits)      -->
-        <!-- ========================================= -->
-        <!-- Dialogue Log Modal -->
+      
         <div id="log-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col">
                 <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
@@ -364,7 +352,7 @@
             </div>
         </div>
 
-        <!-- Story Info / Flowchart Modal -->
+     
         <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col">
                 <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
@@ -402,7 +390,7 @@
             </div>
         </div>
 
-        <!-- Credits Modal -->
+    
         <div id="credits-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-md text-center p-6 sm:p-7">
                 <div class="text-xs uppercase tracking-[0.25em] text-[#4ECDC4] mb-1">Kredit Produksi</div>
@@ -422,7 +410,7 @@
             </div>
         </div>
 
-        <!-- Audio / BGM Settings Modal -->
+       
         <div id="audio-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="bg-[#151B26] border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
                 <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-[#0B0E14]/60">
@@ -433,7 +421,7 @@
                 </div>
 
                 <div class="p-5 space-y-5 text-sm">
-                    <!-- Track Display -->
+                  
                     <div class="p-3.5 rounded-xl bg-[#0B0E14] border border-slate-800 space-y-1.5">
                         <div class="text-[11px] uppercase tracking-widest text-[#E09F3E] font-semibold">Lagu Latar (MP3 Terintegrasi)</div>
                         <div id="bgm-track-name" class="text-white font-medium block leading-snug">
@@ -451,7 +439,7 @@
                         </div>
                     </div>
 
-                    <!-- Play / Pause & Mute Controls -->
+                 
                     <div class="grid grid-cols-2 gap-2.5">
                         <button id="bgm-play-btn" onclick="toggleBGMPlay()" class="px-4 py-2.5 rounded-lg bg-[#4ECDC4]/15 border border-[#4ECDC4]/60 hover:bg-[#4ECDC4]/25 text-[#4ECDC4] font-semibold text-xs sm:text-sm transition cursor-pointer">
                             ▶ Putar BGM
@@ -461,7 +449,7 @@
                         </button>
                     </div>
 
-                    <!-- Volume Slider -->
+              
                     <div class="space-y-2">
                         <div class="flex items-center justify-between text-xs">
                             <label for="bgm-volume-slider" class="text-slate-300 font-medium">Volume BGM</label>
@@ -470,7 +458,7 @@
                         <input id="bgm-volume-slider" type="range" min="0" max="100" value="50" oninput="setBGMVolume(this.value)" class="bgm-slider">
                     </div>
 
-                    <!-- SFX Toggle -->
+                 
                     <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
                         <div>
                             <div class="text-xs font-semibold text-slate-200">Efek Suara Antarmuka (SFX)</div>
@@ -484,16 +472,14 @@
             </div>
         </div>
 
-        <!-- Toast Notification -->
+      
         <div id="toast" class="toast fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full text-xs font-semibold bg-[#151B26] border border-[#4ECDC4] text-[#4ECDC4] shadow-lg opacity-0 pointer-events-none">
             Pesan tersimpan
         </div>
     </div>
 
     <script>
-        /* =========================================================
-           HTML5 MP3 BGM ENGINE (Direct In-Game Audio)
-        ========================================================= */
+     
         const BGM_VOL_KEY = 'unheard_voice_bgm_vol_v1';
         const BGM_MUTE_KEY = 'unheard_voice_bgm_mute_v1';
 
@@ -618,9 +604,7 @@
             }
         }
 
-        /* =========================================================
-           AUDIO ENGINE (Web Audio API - subtle SFX & optional click)
-        ========================================================= */
+      
         let audioCtx = null;
         let audioEnabled = false;
 
@@ -662,9 +646,7 @@
             showToast(audioEnabled ? 'Efek suara (SFX) diaktifkan' : 'Efek suara (SFX) dimatikan');
         }
 
-        /* =========================================================
-           ATMOSPHERIC SVG BACKGROUNDS (5 Required Locations)
-        ========================================================= */
+  
         const BACKGROUNDS = {
             kantor: {
                 name: 'Kantor Tim Ethan',
@@ -831,9 +813,7 @@
             }
         };
 
-        /* =========================================================
-           STYLIZED VECTOR CHARACTER PORTRAITS (SVG)
-        ========================================================= */
+  
         const CHARACTER_META = {
             narator: { name: 'Narator', color: '#94A3B8', badge: 'border-slate-600 text-slate-300' },
             ethan:   { name: 'Ethan (Detektif)', color: '#E09F3E', badge: 'border-[#E09F3E]/60 text-[#E09F3E]' },
@@ -957,9 +937,7 @@
             return portraits[charId] || '';
         }
 
-        /* =========================================================
-           BRANCHING STORY SCRIPT (Indonesian - 3 Major Choices)
-        ========================================================= */
+   
         const STORY = {
             start: {
                 bg: 'perkotaan',
@@ -1126,9 +1104,6 @@
             }
         };
 
-        /* =========================================================
-           GAME STATE & ENGINE
-        ========================================================= */
         const SAVE_KEY = 'unheard_voice_save_v1';
         let state = {
             nodeId: 'start',
@@ -1284,21 +1259,21 @@
             renderBackground(node.bg);
             updateHUD();
 
-            // Portrait
+      
             document.getElementById('portrait-container').innerHTML = getPortraitSVG(node.char);
 
-            // Speaker badge
+       
             const meta = CHARACTER_META[node.char] || CHARACTER_META.narator;
             const nameEl = document.getElementById('speaker-name');
             nameEl.textContent = meta.name;
             nameEl.className = `px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold tracking-wide bg-slate-900 border ${meta.badge}`;
             document.getElementById('scene-tag').textContent = node.tag || '';
 
-            // Hide choice overlay
+          
             document.getElementById('choice-overlay').classList.add('hidden');
             document.getElementById('advance-hint').classList.add('hidden');
 
-            // Typewriter
+           
             fullText = node.text;
             const textEl = document.getElementById('dialogue-text');
             textEl.textContent = '';
